@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>World Cup 2026: BC Predictions and Polls</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/highcharts@12.1.2/highcharts.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--color-bg, #f0f2f5);
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  color: var(--color-text, #172b4d);
+  padding: 24px;
+  min-height: 100vh;
+}
+.app-header {
+  text-align: center; padding: 32px 20px;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  border-radius: 16px; margin-bottom: 24px; position: relative; overflow: hidden;
+}
+.app-header h1 { color: #fff; font-size: 28px; font-weight: 700; }
+.app-header h1 i { color: #ffd700; margin-right: 8px; }
+.app-header p { color: rgba(255,255,255,0.7); font-size: 14px; margin-top: 8px; }
+.tabs {
+  display: flex; gap: 4px;
+  background: var(--color-bg-secondary, #f4f5f7);
+  border-radius: 12px; padding: 4px; margin-bottom: 24px;
+  border: 1px solid var(--color-border-light, #ebecf0);
+}
+.tab {
+  flex: 1; padding: 12px 16px; border: none; background: transparent;
+  border-radius: 8px; font-size: 14px; font-weight: 500;
+  color: var(--color-text-secondary, #44546f); cursor: pointer; transition: all 0.2s ease;
+}
+.tab:hover { background: rgba(0,0,0,0.04); }
+.tab.active { background: var(--color-surface, #fff); color: var(--color-text, #172b4d); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.panel { display: none; }
+.panel.active { display: block; }
+.form-card {
+  background: var(--color-bg-secondary, #f4f5f7);
+  border: 1px solid var(--color-border-light, #ebecf0);
+  border-radius: 12px; padding: 24px; margin-bottom: 16px;
+}
+.form-card label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 12px; }
+.form-card label .req { color: #de350b; margin-left: 4px; }
+input[type="text"] {
+  width: 100%; padding: 10px 14px;
+  border: 1px solid var(--color-border, #dfe1e6); border-radius: 8px;
+  font-size: 14px; background: var(--color-surface, #fff); color: var(--color-text, #172b4d);
+}
+input[type="text"]:focus { outline: none; border-color: #0052CC; box-shadow: 0 0 0 3px rgba(0,82,204,0.1); }
+.radio-group, .checkbox-group { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.opt {
+  display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+  border: 1px solid var(--color-border-light, #ebecf0); border-radius: 8px;
+  cursor: pointer; transition: all 0.15s ease; background: var(--color-surface, #fff); font-size: 13px;
+}
+.opt:hover { border-color: #0052CC; background: rgba(0,82,204,0.04); }
+.opt.selected { border-color: #0052CC; background: rgba(0,82,204,0.08); font-weight: 500; }
+.scale-group { display: flex; gap: 8px; align-items: center; }
+.scale-label { font-size: 11px; color: var(--color-text-muted, #8993a4); white-space: nowrap; }
+.scale-btn {
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 2px solid var(--color-border, #dfe1e6); background: var(--color-surface, #fff);
+  font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+}
+.scale-btn:hover { border-color: #0052CC; color: #0052CC; }
+.scale-btn.selected { background: #0052CC; border-color: #0052CC; color: #fff; }
+.goals-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.goals-btn {
+  padding: 10px 16px; border: 1px solid var(--color-border, #dfe1e6); border-radius: 8px;
+  background: var(--color-surface, #fff); font-size: 13px; cursor: pointer;
+}
+.goals-btn:hover { border-color: #0052CC; }
+.goals-btn.selected { background: #0052CC; border-color: #0052CC; color: #fff; }
+.submit-btn {
+  width: 100%; padding: 14px 24px;
+  background: linear-gradient(135deg, #0052CC, #0065ff); color: #fff;
+  border: none; border-radius: 10px; font-size: 16px; font-weight: 600;
+  cursor: pointer; margin-top: 8px;
+}
+.submit-btn:hover { box-shadow: 0 4px 12px rgba(0,82,204,0.3); }
+.results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 700px) { .results-grid { grid-template-columns: 1fr; } }
+.chart-card {
+  background: var(--color-bg-secondary, #f4f5f7);
+  border: 1px solid var(--color-border-light, #ebecf0);
+  border-radius: 12px; padding: 16px;
+}
+.chart-card.full-width { grid-column: 1 / -1; }
+.chart-card h3 { font-size: 13px; color: var(--color-text-muted, #8993a4); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
+.stat-row { display: flex; justify-content: space-around; text-align: center; padding: 16px 0; flex-wrap: wrap; gap: 16px; }
+.stat-item .stat-value { font-size: 24px; font-weight: 700; color: #0052CC; }
+.stat-item .stat-label { font-size: 11px; color: var(--color-text-muted, #8993a4); margin-top: 4px; }
+.responses-list { max-height: 600px; overflow-y: auto; }
+.response-entry { padding: 12px 16px; border-bottom: 1px solid var(--color-border-light, #ebecf0); font-size: 13px; line-height: 1.7; }
+.response-entry:last-child { border-bottom: none; }
+.response-entry strong { color: var(--color-text, #172b4d); }
+.response-entry .picks { color: var(--color-text-secondary, #44546f); margin-top: 4px; }
+.success-msg { text-align: center; padding: 40px; background: rgba(54,179,126,0.08); border: 1px solid rgba(54,179,126,0.2); border-radius: 12px; }
+.success-msg i { font-size: 48px; color: #36b37e; margin-bottom: 12px; }
+.success-msg h3 { color: #36b37e; margin-bottom: 8px; }
+.success-msg button { margin-top: 16px; padding: 10px 20px; background: #36b37e; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+.dark-horse-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.dh-tag { padding: 8px 14px; background: var(--color-surface, #fff); border: 1px solid var(--color-border-light, #ebecf0); border-radius: 20px; font-size: 13px; font-weight: 500; }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <h1><i class="fa-solid fa-futbol"></i> World Cup 2026: BC Predictions &amp; Polls</h1>
+  <p>Share your excitement and predict the outcomes for the 2026 FIFA World Cup</p>
+</div>
+
+<div class="tabs">
+  <button class="tab active" id="tab-poll" onclick="switchTab('poll')"><i class="fa-solid fa-pen-to-square"></i> Submit Prediction</button>
+  <button class="tab" id="tab-results" onclick="switchTab('results')"><i class="fa-solid fa-chart-bar"></i> Results</button>
+  <button class="tab" id="tab-responses" onclick="switchTab('responses')"><i class="fa-solid fa-users"></i> All Responses</button>
+</div>
+
+<div id="poll-panel" class="panel active">
+  <div id="poll-form">
+    <div class="form-card"><label>Name or Nickname <span class="req">*</span></label><input type="text" id="q-name" placeholder="Enter your name or nickname"></div>
+    <div class="form-card"><label>Which country will win the FIFA World Cup 2026? <span class="req">*</span></label><div class="radio-group" id="q-winner"></div></div>
+    <div class="form-card"><label>Predict the semi-finalists / Top 4 teams (select four) <span class="req">*</span></label><div class="checkbox-group" id="q-semis"></div><p style="font-size:11px;color:#8993a4;margin-top:8px" id="semi-count">0 of 4 selected</p></div>
+    <div class="form-card"><label>Name your Dark Horse <span class="req">*</span></label><input type="text" id="q-darkhorse" placeholder="An unlikely team who will surprise everyone"></div>
+    <div class="form-card"><label>Who will win the Golden Boot? <span class="req">*</span></label><div class="radio-group" id="q-goldenboot"></div></div>
+    <div class="form-card"><label>How many goals in the final match? <span class="req">*</span></label><div class="goals-group" id="q-goals"></div></div>
+    <div class="form-card"><label>Best World Cup Song <span class="req">*</span></label><div class="radio-group" id="q-song"></div></div>
+    <div class="form-card"><label>Excitement for tournament in North America (1-5) <span class="req">*</span></label><div class="scale-group"><span class="scale-label">Couldn't care less</span><span id="q-exc1"></span><span class="scale-label">Football is life!</span></div></div>
+    <div class="form-card"><label>Excitement for halftime show - Madonna, Shakira, BTS (1-5) <span class="req">*</span></label><div class="scale-group"><span class="scale-label">Back to the game</span><span id="q-exc2"></span><span class="scale-label">Only thing I care about</span></div></div>
+    <button class="submit-btn" onclick="submitPoll()"><i class="fa-solid fa-paper-plane"></i> Submit Prediction</button>
+  </div>
+  <div id="success-panel" style="display:none"><div class="success-msg"><i class="fa-solid fa-circle-check"></i><h3>Prediction Submitted!</h3><p>Check the Results tab to see how everyone voted!</p><button onclick="resetForm()"><i class="fa-solid fa-plus"></i> Submit Another</button></div></div>
+</div>
+
+<div id="results-panel" class="panel">
+  <div id="results-content"><p style="text-align:center;padding:40px;color:#8993a4">Click the Results tab to load charts</p></div>
+</div>
+
+<div id="responses-panel" class="panel">
+  <div id="responses-content"></div>
+</div>
+
+<script>
+var PRELOADED = [
+  {name:"Rezz",winner:"Portugal",semis:["Brazil","France","Spain","Portugal"],darkHorse:"Morocco",goldenBoot:"Cristiano Ronaldo (Portugal)",goals:"4",song:"World Cup (Champions) - IShowSpeed",excitement1:5,excitement2:4,ts:"2026-06-08"},
+  {name:"Yoshi",winner:"Japan",semis:["Argentina","France","Spain","Japan"],darkHorse:"England",goldenBoot:"Yoshi (Japan)",goals:"5+",song:"Dai Dai - Shakira and Burna Boy",excitement1:5,excitement2:5,ts:"2026-06-08"},
+  {name:"Yan Ting",winner:"Spain",semis:["Brazil","Argentina","Spain","Belgium"],darkHorse:"Japan",goldenBoot:"Harry Kane (England)",goals:"3",song:"World Cup (Champions) - IShowSpeed",excitement1:2,excitement2:3,ts:"2026-06-09"},
+  {name:"Fred!",winner:"Brazil",semis:["Brazil","Argentina","Germany","Netherlands"],darkHorse:"Japan",goldenBoot:"Lionel Messi (Argentina)",goals:"3",song:"Dai Dai - Shakira and Burna Boy",excitement1:3,excitement2:4,ts:"2026-06-09"},
+  {name:"Brookieb",winner:"Brazil",semis:["Brazil","France","Spain","Senegal"],darkHorse:"Algeria",goldenBoot:"Vinicius Junior (Brasil)",goals:"3",song:"My own playlist",excitement1:4,excitement2:2,ts:"2026-06-09"},
+  {name:"Yas",winner:"France",semis:["Argentina","England","Spain","Portugal"],darkHorse:"Portugal",goldenBoot:"Kylian Mbappe (France)",goals:"4",song:"Dai Dai - Shakira and Burna Boy",excitement1:5,excitement2:5,ts:"2026-06-09"},
+  {name:"Ben",winner:"Spain",semis:["Brazil","Argentina","Spain","Ecuador"],darkHorse:"Ecuador",goldenBoot:"Vinicius Junior (Brasil)",goals:"3",song:"World In Motion - New Order / Three Lions - Baddiel and Skinner",excitement1:1,excitement2:1,ts:"2026-06-09"},
+  {name:"Mel",winner:"France",semis:["Argentina","France","England","Spain"],darkHorse:"Colombia",goldenBoot:"Lionel Messi (Argentina)",goals:"5+",song:"World Cup (Champions) - IShowSpeed",excitement1:5,excitement2:3,ts:"2026-06-10"},
+  {name:"Nikki",winner:"Spain",semis:["France","England","Spain","Portugal"],darkHorse:"Portugal",goldenBoot:"Kylian Mbappe (France)",goals:"2",song:"Dai Dai - Shakira and Burna Boy",excitement1:4,excitement2:5,ts:"2026-06-10"},
+  {name:"Gov",winner:"Germany",semis:["France","Spain","Germany","Portugal"],darkHorse:"Uruguay",goldenBoot:"Kylian Mbappe (France)",goals:"1",song:"World Cup (Champions) - IShowSpeed",excitement1:5,excitement2:1,ts:"2026-06-10"},
+  {name:"Ben for the win",winner:"Brazil",semis:["Brazil","Argentina","Spain","Ecuador"],darkHorse:"Ecuador",goldenBoot:"Vinicius Junior (Brasil)",goals:"3",song:"World in Motion - New Order / 3 Lions - Baddiel and Skinner",excitement1:1,excitement2:1,ts:"2026-06-10"},
+  {name:"Archie Gemmill",winner:"France",semis:["Argentina","France","Spain","Portugal"],darkHorse:"Colombia",goldenBoot:"M. Olise (France)",goals:"2",song:"World in Motion - New Order",excitement1:4,excitement2:2,ts:"2026-06-11"},
+  {name:"Neriza",winner:"Argentina",semis:["Brazil","Argentina","France","Germany"],darkHorse:"Mexico",goldenBoot:"Erling Haaland (Norway)",goals:"1",song:"Dai Dai - Shakira and Burna Boy",excitement1:5,excitement2:5,ts:"2026-06-11"},
+  {name:"Annalisa",winner:"Spain",semis:["Argentina","France","Spain","USA"],darkHorse:"Japan",goldenBoot:"Kylian Mbappe (France)",goals:"3",song:"Dai Dai - Shakira and Burna Boy",excitement1:3,excitement2:4,ts:"2026-06-12"},
+  {name:"Toadette#1",winner:"France",semis:["Brazil","France","Spain","Japan"],darkHorse:"Japan",goldenBoot:"Kylian Mbappe (France)",goals:"3",song:"Dai Dai - Shakira and Burna Boy",excitement1:3,excitement2:5,ts:"2026-06-12"}
+];
+
+var winnerOptions = ["Brazil","Argentina","France","England","Spain","Germany","Portugal","USA","Australia","Japan"];
+var semiOptions = ["Brazil","Argentina","France","England","Spain","Germany","Portugal","USA","Netherlands","Belgium","Croatia","Uruguay","Japan"];
+var goldenBootOptions = ["Kylian Mbappe (France)","Harry Kane (England)","Lionel Messi (Argentina)","Cristiano Ronaldo (Portugal)","Lamine Yamal (Spain)","Vinicius Junior (Brasil)","Erling Haaland (Norway)","Yoshi (Japan)"];
+var goalOptions = ["0","1","2","3","4","5+"];
+var songOptions = ["Dai Dai - Shakira and Burna Boy","Goals - Lisa, Anitta and Rema","World Cup (Champions) - IShowSpeed"];
+
+var flagMap = {"Brazil":"\ud83c\udde7\ud83c\uddf7","Argentina":"\ud83c\udde6\ud83c\uddf7","France":"\ud83c\uddeb\ud83c\uddf7","England":"\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f","Spain":"\ud83c\uddea\ud83c\uddf8","Germany":"\ud83c\udde9\ud83c\uddea","Portugal":"\ud83c\uddf5\ud83c\uddf9","USA":"\ud83c\uddfa\ud83c\uddf8","Australia":"\ud83c\udde6\ud83c\uddfa","Japan":"\ud83c\uddef\ud83c\uddf5","Netherlands":"\ud83c\uddf3\ud83c\uddf1","Belgium":"\ud83c\udde7\ud83c\uddea","Croatia":"\ud83c\udded\ud83c\uddf7","Uruguay":"\ud83c\uddfa\ud83c\uddfe","Senegal":"\ud83c\uddf8\ud83c\uddf3","Ecuador":"\ud83c\uddea\ud83c\udde8","Mexico":"\ud83c\uddf2\ud83c\uddfd","Colombia":"\ud83c\udde8\ud83c\uddf4","Morocco":"\ud83c\uddf2\ud83c\udde6","Algeria":"\ud83c\udde9\ud83c\uddff"};
+
+var userResponses = [];
+try { userResponses = JSON.parse(localStorage.getItem("wc2026_user") || "[]"); } catch(e) {}
+var responses = PRELOADED.concat(userResponses);
+
+// Google Sheets Integration
+// STEP 1: Replace this URL with your Google Apps Script Web App URL
+var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxI5EVnI0PKjJvYAHRPtWO2TnJO3HH84WKF_KlFGE7I2Ms2cPlQIobYUP79CR3zClKg/exec";
+
+// Fetch live responses from Google Sheet
+function fetchLiveResponses() {
+  if (!GOOGLE_SCRIPT_URL) return;
+  fetch(GOOGLE_SCRIPT_URL)
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+      if (data && data.responses) {
+        responses = data.responses;
+        // Update tab count
+        document.getElementById("tab-responses").innerHTML = '<i class="fa-solid fa-users"></i> All Responses (' + responses.length + ')';
+      }
+    })
+    .catch(function(err) { console.log("Could not fetch live data:", err); });
+}
+
+// Submit to Google Sheet
+function submitToSheet(entry) {
+  if (!GOOGLE_SCRIPT_URL) return;
+  fetch(GOOGLE_SCRIPT_URL, {
+    method: "POST",
+    headers: {"Content-Type": "text/plain"},
+    body: JSON.stringify(entry)
+  }).then(function(res) { return res.json(); })
+    .then(function(data) { console.log("Saved to sheet:", data); fetchLiveResponses(); })
+    .catch(function(err) { console.log("Could not save to sheet:", err); });
+}
+
+// Auto-fetch on load
+fetchLiveResponses();
+
+var sel = {winner:null, semis:[], boot:null, goals:null, song:null, exc1:null, exc2:null};
+
+function buildRadio(id, options, key, hasOther) {
+  var el = document.getElementById(id);
+  for (var i = 0; i < options.length; i++) {
+    (function(opt) {
+      var div = document.createElement("div");
+      div.className = "opt";
+      div.textContent = (flagMap[opt] || "") + " " + opt;
+      div.onclick = function() {
+        var all = el.querySelectorAll(".opt");
+        for (var j = 0; j < all.length; j++) all[j].classList.remove("selected");
+        div.classList.add("selected");
+        sel[key] = opt;
+        var otherInput = el.parentNode.querySelector(".other-input");
+        if (otherInput) otherInput.value = "";
+      };
+      el.appendChild(div);
+    })(options[i]);
+  }
+  if (hasOther) {
+    var otherDiv = document.createElement("div");
+    otherDiv.className = "opt";
+    otherDiv.id = id + "-other-opt";
+    otherDiv.textContent = "Other:";
+    otherDiv.style.gridColumn = "1 / -1";
+    otherDiv.style.display = "flex";
+    otherDiv.style.gap = "10px";
+    otherDiv.style.alignItems = "center";
+    var otherInput = document.createElement("input");
+    otherInput.type = "text";
+    otherInput.className = "other-input";
+    otherInput.placeholder = "Type your answer...";
+    otherInput.style.cssText = "flex:1;padding:8px 12px;border:1px solid #dfe1e6;border-radius:6px;font-size:13px;background:#fff;";
+    otherInput.onfocus = function() {
+      var all = el.querySelectorAll(".opt");
+      for (var j = 0; j < all.length; j++) all[j].classList.remove("selected");
+      otherDiv.classList.add("selected");
+    };
+    otherInput.oninput = function() {
+      sel[key] = otherInput.value.trim() || null;
+      var all = el.querySelectorAll(".opt");
+      for (var j = 0; j < all.length; j++) all[j].classList.remove("selected");
+      otherDiv.classList.add("selected");
+    };
+    otherDiv.onclick = function(e) {
+      if (e.target === otherInput) return;
+      otherInput.focus();
+    };
+    otherDiv.appendChild(otherInput);
+    el.appendChild(otherDiv);
+  }
+}
+
+function buildCheckbox(id, options) {
+  var el = document.getElementById(id);
+  for (var i = 0; i < options.length; i++) {
+    (function(opt) {
+      var div = document.createElement("div");
+      div.className = "opt";
+      div.textContent = (flagMap[opt] || "") + " " + opt;
+      div.onclick = function() {
+        if (div.classList.contains("selected")) {
+          div.classList.remove("selected");
+          sel.semis = sel.semis.filter(function(s) { return s !== opt; });
+        } else {
+          if (sel.semis.length >= 4) return;
+          div.classList.add("selected");
+          sel.semis.push(opt);
+        }
+        document.getElementById("semi-count").textContent = sel.semis.length + " of 4 selected";
+      };
+      el.appendChild(div);
+    })(options[i]);
+  }
+  // Add "Other" option with text input
+  var otherDiv = document.createElement("div");
+  otherDiv.className = "opt";
+  otherDiv.style.gridColumn = "1 / -1";
+  otherDiv.style.display = "flex";
+  otherDiv.style.gap = "10px";
+  otherDiv.style.alignItems = "center";
+  var otherLabel = document.createTextNode("Other: ");
+  otherDiv.appendChild(otherLabel);
+  var otherInput = document.createElement("input");
+  otherInput.type = "text";
+  otherInput.id = "semi-other-input";
+  otherInput.placeholder = "Type a team name and press Add";
+  otherInput.style.cssText = "flex:1;padding:8px 12px;border:1px solid #dfe1e6;border-radius:6px;font-size:13px;background:#fff;";
+  otherDiv.appendChild(otherInput);
+  var addBtn = document.createElement("button");
+  addBtn.textContent = "+ Add";
+  addBtn.style.cssText = "padding:8px 14px;border:1px solid #0052CC;border-radius:6px;background:#0052CC;color:#fff;font-size:12px;cursor:pointer;white-space:nowrap;";
+  addBtn.onclick = function(e) {
+    e.stopPropagation();
+    var val = otherInput.value.trim();
+    if (!val) return;
+    if (sel.semis.length >= 4) { alert("You already have 4 teams selected. Deselect one first."); return; }
+    if (sel.semis.indexOf(val) !== -1) { alert(val + " is already selected."); return; }
+    sel.semis.push(val);
+    // Add a visual tag for the custom team
+    var tag = document.createElement("div");
+    tag.className = "opt selected";
+    tag.style.background = "rgba(0,82,204,0.08)";
+    tag.style.borderColor = "#0052CC";
+    tag.innerHTML = "&#127988; " + val + " <span style='margin-left:auto;cursor:pointer;color:#de350b;font-weight:bold' class='remove-other'>&times;</span>";
+    tag.querySelector(".remove-other").onclick = function(ev) {
+      ev.stopPropagation();
+      sel.semis = sel.semis.filter(function(s) { return s !== val; });
+      tag.remove();
+      document.getElementById("semi-count").textContent = sel.semis.length + " of 4 selected";
+    };
+    el.insertBefore(tag, otherDiv);
+    otherInput.value = "";
+    document.getElementById("semi-count").textContent = sel.semis.length + " of 4 selected";
+  };
+  otherDiv.appendChild(addBtn);
+  el.appendChild(otherDiv);
+}
+
+function buildScale(id, key) {
+  var el = document.getElementById(id);
+  for (var i = 1; i <= 5; i++) {
+    (function(n) {
+      var btn = document.createElement("button");
+      btn.className = "scale-btn";
+      btn.textContent = n;
+      btn.onclick = function() {
+        var all = el.querySelectorAll(".scale-btn");
+        for (var j = 0; j < all.length; j++) all[j].classList.remove("selected");
+        btn.classList.add("selected");
+        sel[key] = n;
+      };
+      el.appendChild(btn);
+    })(i);
+  }
+}
+
+function buildGoals() {
+  var el = document.getElementById("q-goals");
+  for (var i = 0; i < goalOptions.length; i++) {
+    (function(opt) {
+      var btn = document.createElement("button");
+      btn.className = "goals-btn";
+      btn.textContent = opt;
+      btn.onclick = function() {
+        var all = el.querySelectorAll(".goals-btn");
+        for (var j = 0; j < all.length; j++) all[j].classList.remove("selected");
+        btn.classList.add("selected");
+        sel.goals = opt;
+      };
+      el.appendChild(btn);
+    })(goalOptions[i]);
+  }
+}
+
+buildRadio("q-winner", winnerOptions, "winner", true);
+buildCheckbox("q-semis", semiOptions);
+buildRadio("q-goldenboot", goldenBootOptions, "boot", true);
+buildGoals();
+buildRadio("q-song", songOptions, "song", true);
+buildScale("q-exc1", "exc1");
+buildScale("q-exc2", "exc2");
+
+function switchTab(tab) {
+  var tabs = document.querySelectorAll(".tab");
+  var names = ["poll","results","responses"];
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].classList.toggle("active", names[i] === tab);
+  }
+  document.getElementById("poll-panel").style.display = tab === "poll" ? "block" : "none";
+  document.getElementById("results-panel").style.display = tab === "results" ? "block" : "none";
+  document.getElementById("responses-panel").style.display = tab === "responses" ? "block" : "none";
+  if (tab === "results") setTimeout(renderResults, 50);
+  if (tab === "responses") renderResponses();
+}
+
+function submitPoll() {
+  var name = document.getElementById("q-name").value.trim();
+  var dh = document.getElementById("q-darkhorse").value.trim();
+  if (!name || !sel.winner || sel.semis.length !== 4 || !dh || !sel.boot || !sel.goals || !sel.song || !sel.exc1 || !sel.exc2) {
+    alert("Please fill in all fields (and select exactly 4 semi-finalists)!");
+    return;
+  }
+  var entry = {name:name,winner:sel.winner,semis:sel.semis.slice(),darkHorse:dh,goldenBoot:sel.boot,goals:sel.goals,song:sel.song,excitement1:sel.exc1,excitement2:sel.exc2,ts:new Date().toISOString().split("T")[0]};
+  userResponses.push(entry);
+  localStorage.setItem("wc2026_user", JSON.stringify(userResponses));
+  responses = PRELOADED.concat(userResponses);
+  submitToSheet(entry);
+  document.getElementById("poll-form").style.display = "none";
+  document.getElementById("success-panel").style.display = "block";
+}
+
+function resetForm() {
+  document.getElementById("poll-form").style.display = "block";
+  document.getElementById("success-panel").style.display = "none";
+  document.getElementById("q-name").value = "";
+  document.getElementById("q-darkhorse").value = "";
+  var all = document.querySelectorAll(".opt, .scale-btn, .goals-btn");
+  for (var i = 0; i < all.length; i++) all[i].classList.remove("selected");
+  sel = {winner:null, semis:[], boot:null, goals:null, song:null, exc1:null, exc2:null};
+  document.getElementById("semi-count").textContent = "0 of 4 selected";
+}
+
+function tally(key) {
+  var counts = {};
+  for (var i = 0; i < responses.length; i++) {
+    var v = responses[i][key];
+    if (v) counts[v] = (counts[v] || 0) + 1;
+  }
+  var arr = [];
+  for (var k in counts) arr.push([k, counts[k]]);
+  arr.sort(function(a, b) { return b[1] - a[1]; });
+  return arr;
+}
+
+function tallySemis() {
+  var counts = {};
+  for (var i = 0; i < responses.length; i++) {
+    var s = responses[i].semis;
+    for (var j = 0; j < s.length; j++) {
+      counts[s[j]] = (counts[s[j]] || 0) + 1;
+    }
+  }
+  var arr = [];
+  for (var k in counts) arr.push([k, counts[k]]);
+  arr.sort(function(a, b) { return b[1] - a[1]; });
+  return arr;
+}
+
+function getAvg(key) {
+  if (!responses.length) return "-";
+  var sum = 0;
+  for (var i = 0; i < responses.length; i++) sum += (responses[i][key] || 0);
+  return (sum / responses.length).toFixed(1);
+}
+
+function renderResults() {
+  var el = document.getElementById("results-content");
+  var winData = tally("winner");
+  var fav = winData.length ? winData[0][0] : "-";
+
+  el.innerHTML = '<div class="chart-card full-width"><div class="stat-row">' +
+    '<div class="stat-item"><div class="stat-value">' + responses.length + '</div><div class="stat-label">TOTAL VOTES</div></div>' +
+    '<div class="stat-item"><div class="stat-value">' + (flagMap[fav]||"") + " " + fav + '</div><div class="stat-label">FAVORITE TO WIN</div></div>' +
+    '<div class="stat-item"><div class="stat-value">' + getAvg("excitement1") + '/5</div><div class="stat-label">AVG EXCITEMENT</div></div>' +
+    '<div class="stat-item"><div class="stat-value">' + getAvg("excitement2") + '/5</div><div class="stat-label">AVG HALFTIME HYPE</div></div>' +
+    '</div></div>' +
+    '<div class="results-grid">' +
+    '<div class="chart-card"><h3>PREDICTED WINNER</h3><div id="c-winner" style="height:300px"></div></div>' +
+    '<div class="chart-card"><h3>GOLDEN BOOT</h3><div id="c-boot" style="height:300px"></div></div>' +
+    '<div class="chart-card"><h3>SEMI-FINALIST PICKS</h3><div id="c-semis" style="height:320px"></div></div>' +
+    '<div class="chart-card"><h3>BEST WORLD CUP SONG</h3><div id="c-song" style="height:300px"></div></div>' +
+    '<div class="chart-card"><h3>GOALS IN THE FINAL</h3><div id="c-goals" style="height:260px"></div></div>' +
+    '<div class="chart-card"><h3>EXCITEMENT LEVELS</h3><div id="c-exc" style="height:260px"></div></div>' +
+    '<div class="chart-card full-width"><h3>DARK HORSE PICKS</h3><div class="dark-horse-tags" id="dh-tags"></div></div>' +
+    '</div>';
+
+  setTimeout(renderCharts, 100);
+}
+
+function renderCharts() {
+  var colors = ["#0052CC","#36b37e","#ffd700","#ff5630","#6554c0","#00b8d9","#ff991f","#8777d9","#57d9a3","#ff7452","#2684ff","#998dd9"];
+
+  var winData = tally("winner");
+  var winSeries = [];
+  for (var i = 0; i < winData.length; i++) {
+    winSeries.push({name: (flagMap[winData[i][0]]||"") + " " + winData[i][0], y: winData[i][1]});
+  }
+  Highcharts.chart("c-winner", {
+    chart: {type:"pie", backgroundColor:"transparent"},
+    title: {text: null},
+    colors: colors,
+    plotOptions: {pie: {dataLabels: {format: "{point.name}: {point.y}", style: {fontSize:"11px"}}}},
+    series: [{data: winSeries}],
+    credits: {enabled: false}
+  });
+
+  var bootData = tally("goldenBoot");
+  var bootCats = [], bootVals = [];
+  for (var i = 0; i < bootData.length; i++) {
+    var label = bootData[i][0];
+    if (label.length > 22) label = label.substring(0, 20) + "...";
+    bootCats.push(label);
+    bootVals.push(bootData[i][1]);
+  }
+  Highcharts.chart("c-boot", {
+    chart: {type:"bar", backgroundColor:"transparent"},
+    title: {text: null},
+    xAxis: {categories: bootCats, labels: {style: {fontSize:"11px"}}},
+    yAxis: {title: {text: null}, allowDecimals: false},
+    series: [{name:"Votes", data:bootVals, color:"#ffd700", showInLegend:false}],
+    credits: {enabled: false}
+  });
+
+  var semiData = tallySemis();
+  var semiCats = [], semiVals = [];
+  for (var i = 0; i < semiData.length; i++) {
+    semiCats.push((flagMap[semiData[i][0]]||"") + " " + semiData[i][0]);
+    semiVals.push(semiData[i][1]);
+  }
+  Highcharts.chart("c-semis", {
+    chart: {type:"bar", backgroundColor:"transparent"},
+    title: {text: null},
+    colors: colors,
+    xAxis: {categories: semiCats, labels: {style: {fontSize:"11px"}}},
+    yAxis: {title: {text: null}, allowDecimals: false},
+    series: [{name:"Picks", data:semiVals, colorByPoint:true, showInLegend:false}],
+    credits: {enabled: false}
+  });
+
+  var songData = tally("song");
+  var songSeries = [];
+  for (var i = 0; i < songData.length; i++) {
+    var sn = songData[i][0].split(" - ")[0];
+    if (sn.length > 20) sn = sn.substring(0, 18) + "...";
+    songSeries.push({name: sn, y: songData[i][1]});
+  }
+  Highcharts.chart("c-song", {
+    chart: {type:"pie", backgroundColor:"transparent"},
+    title: {text: null},
+    colors: colors,
+    plotOptions: {pie: {innerSize:"50%", dataLabels: {format:"{point.name}: {point.y}", distance:8, style:{fontSize:"10px"}}}},
+    series: [{data: songSeries}],
+    credits: {enabled: false}
+  });
+
+  var goalsData = tally("goals");
+  var goalsVals = [];
+  for (var i = 0; i < goalOptions.length; i++) {
+    var found = 0;
+    for (var j = 0; j < goalsData.length; j++) {
+      if (goalsData[j][0] === goalOptions[i]) { found = goalsData[j][1]; break; }
+    }
+    goalsVals.push(found);
+  }
+  Highcharts.chart("c-goals", {
+    chart: {type:"column", backgroundColor:"transparent"},
+    title: {text: null},
+    colors: colors,
+    xAxis: {categories: goalOptions},
+    yAxis: {title: {text: null}, allowDecimals: false},
+    plotOptions: {column: {colorByPoint: true}},
+    series: [{name:"Votes", data:goalsVals, showInLegend:false}],
+    credits: {enabled: false}
+  });
+
+  var exc1 = [], exc2 = [];
+  for (var i = 1; i <= 5; i++) {
+    var c1 = 0, c2 = 0;
+    for (var j = 0; j < responses.length; j++) {
+      if (responses[j].excitement1 === i) c1++;
+      if (responses[j].excitement2 === i) c2++;
+    }
+    exc1.push(c1);
+    exc2.push(c2);
+  }
+  Highcharts.chart("c-exc", {
+    chart: {type:"column", backgroundColor:"transparent"},
+    title: {text: null},
+    xAxis: {categories: ["1","2","3","4","5"], title: {text:"Rating"}},
+    yAxis: {title: {text: null}, allowDecimals: false},
+    series: [{name:"Tournament", data:exc1, color:"#0052CC"},{name:"Halftime Show", data:exc2, color:"#ffd700"}],
+    credits: {enabled: false}
+  });
+
+  var dhData = tally("darkHorse");
+  var dhEl = document.getElementById("dh-tags");
+  for (var i = 0; i < dhData.length; i++) {
+    var tag = document.createElement("span");
+    tag.className = "dh-tag";
+    tag.textContent = (flagMap[dhData[i][0]] || "") + " " + dhData[i][0] + " (" + dhData[i][1] + ")";
+    dhEl.appendChild(tag);
+  }
+}
+
+function renderResponses() {
+  var el = document.getElementById("responses-content");
+  var html = '<div class="chart-card"><h3>ALL PREDICTIONS (' + responses.length + ' RESPONSES)</h3><div class="responses-list">';
+  for (var i = 0; i < responses.length; i++) {
+    var r = responses[i];
+    html += '<div class="response-entry"><strong>' + r.name + '</strong> <span style="float:right;font-size:11px;color:#8993a4">' + r.ts + '</span>';
+    html += '<div class="picks">';
+    html += 'Winner: ' + (flagMap[r.winner]||"") + " " + r.winner + ' | Golden Boot: ' + r.goldenBoot + '<br>';
+    html += 'Top 4: ' + r.semis.map(function(s){return (flagMap[s]||"")+s;}).join(", ") + '<br>';
+    html += 'Dark Horse: ' + r.darkHorse + ' | Final Goals: ' + r.goals + ' | Song: ' + r.song + '<br>';
+    html += 'Excitement: ' + r.excitement1 + '/5 | Halftime: ' + r.excitement2 + '/5';
+    html += '</div></div>';
+  }
+  html += '</div></div>';
+  el.innerHTML = html;
+}
+</script>
+</body>
+</html>
